@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F766E" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/ikta.svg" type="image/svg+xml" />
+  <title>IKTA - Ikan Kita | Sistem Pemberian Pakan Otomatis</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans untuk tipografi modern & tabular-nums -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            ikta: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              200: '#99F6E4',
+              300: '#5EEAD4',
+              400: '#2DD4BF',
+              500: '#14B8A6',
+              600: '#0D9488',
+              700: '#0F766E',
+              800: '#115E59',
+              900: '#134E4A',
+            }
+          },
+          boxShadow: {
+            'card': '0 4px 24px -4px rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.03)',
+            'card-hover': '0 14px 32px -6px rgba(15, 118, 110, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.05)',
+            'dock': '0 16px 40px -8px rgba(15, 23, 42, 0.18), 0 4px 14px -2px rgba(15, 118, 110, 0.12)',
+            'cta': '0 12px 28px -6px rgba(13, 148, 136, 0.42)',
+            'cta-hover': '0 18px 36px -6px rgba(13, 148, 136, 0.55)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F8F8;
+      color: #0F172A;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Animasi Transisi Halaman & Staggered Entrance */
+    @keyframes fadeSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-stagger {
+      opacity: 0;
+      animation: fadeSlideUp 0.55s var(--ease-spring) forwards;
+    }
+
+    .delay-1 { animation-delay: 0.04s; }
+    .delay-2 { animation-delay: 0.10s; }
+    .delay-3 { animation-delay: 0.16s; }
+    .delay-4 { animation-delay: 0.22s; }
+    .delay-5 { animation-delay: 0.28s; }
+
+    /* Kartu Interaktif Modern */
+    .bento-card {
+      transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-spring), border-color 0.3s ease;
+    }
+
+    @media (hover: hover) {
+      .bento-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 32px -6px rgba(15, 118, 110, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+        border-color: rgba(13, 148, 136, 0.28);
+      }
+    }
+
+    /* Efek Kilau (Shimmer) pada Tombol Beri Pakan */
+    @keyframes shimmerSweep {
+      0% {
+        transform: translateX(-120%) skewX(-20deg);
+      }
+      60%, 100% {
+        transform: translateX(240%) skewX(-20deg);
+      }
+    }
+
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      animation: shimmerSweep 4s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    /* Efek Ripple Klik / Sentuh */
+    @keyframes rippleEffect {
+      0% {
+        transform: scale(0);
+        opacity: 0.45;
+      }
+      100% {
+        transform: scale(2.8);
+        opacity: 0;
+      }
+    }
+
+    .ripple-circle {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(0);
+      animation: rippleEffect 0.65s var(--ease-spring) forwards;
+      pointer-events: none;
+    }
+
+    /* Animasi Ikan Berenang Halus di Logo */
+    @keyframes fishSwim {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-2px) rotate(-3deg);
+      }
+    }
+
+    .group:hover .fish-icon-anim {
+      animation: fishSwim 1.4s ease-in-out infinite;
+    }
+
+    /* Indikator Pil Geser Navigasi */
+    .nav-pill-indicator {
+      transition: transform 0.4s var(--ease-spring), width 0.4s var(--ease-spring);
+    }
+
+    /* Animasi Gelombang Air Halus di Header */
+    @keyframes waveFloat {
+      0%, 100% {
+        transform: translateX(0px);
+      }
+      50% {
+        transform: translateX(-18px);
+      }
+    }
+
+    .wave-animate {
+      animation: waveFloat 9s ease-in-out infinite;
+    }
+
+    /* Custom Styling Input Date & Time agar Rapi di Semua Browser */
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.65;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator:hover,
+    input[type="time"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    /* Hilangkan spinner default number input */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Modal Backdrop & Dialog Transition */
+    .modal-backdrop {
+      transition: opacity 0.28s var(--ease-spring), backdrop-filter 0.28s ease;
+    }
+    .modal-panel {
+      transition: transform 0.34s var(--ease-spring), opacity 0.28s var(--ease-spring);
+    }
+
+    /* Toast Slide Animation */
+    @keyframes toastIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes toastOut {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-12px) scale(0.95);
+      }
+    }
+
+    .toast-enter {
+      animation: toastIn 0.38s var(--ease-spring) forwards;
+    }
+    .toast-exit {
+      animation: toastOut 0.28s ease forwards;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col selection:bg-ikta-500 selection:text-white">
+
+  <!-- Container Notifikasi Toast Melayang -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- HEADER MODERN & NAVIGASI ADAPTIF MULTI-DEVICE                        -->
+  <!-- ===================================================================== -->
+  <header class="relative bg-gradient-to-br from-[#0B5B55] via-[#0F766E] to-[#0D9488] text-white overflow-hidden shadow-lg shadow-teal-950/10">
+    <!-- Dekorasi Cahaya Ambient & Mesh Lembut -->
+    <div class="absolute -top-24 -left-24 w-72 h-72 bg-teal-300/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-28 right-10 w-80 h-80 bg-emerald-300/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-9 sm:pt-6 sm:pb-11">
+      <div class="flex items-center justify-between gap-4">
+
+        <!-- Identitas Brand IKTA - Ikan Kita -->
+        <button onclick="switchTab('dashboard')" class="group flex items-center gap-3.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-2xl p-1 -ml-1 transition-transform active:scale-95">
+          <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-inner transition-all duration-300 group-hover:bg-white/25 group-hover:scale-105">
+            <!-- Ikon Kustom Ikan Tajam -->
+            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white fish-icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
+              <path d="M18 12v.5"/>
+              <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/>
+              <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>
+              <path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/>
+              <path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none">IKTA</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-white/15 text-teal-50 border border-white/15">
+                IoT Smart Feeder
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-teal-100/90 font-medium mt-0.5">Ikan Kita</p>
+          </div>
+        </button>
+
+        <!-- Navigasi Desktop & Laptop (>= 1024px) dengan Sliding Pill Indicator -->
+        <nav aria-label="Navigasi Utama Desktop" class="hidden lg:flex items-center relative bg-teal-950/30 backdrop-blur-md p-1.5 rounded-2xl border border-white/15 shadow-inner">
+          <div id="desktop-nav-pill" class="nav-pill-indicator absolute top-1.5 left-1.5 h-[calc(100%-12px)] bg-white rounded-xl shadow-sm pointer-events-none"></div>
+
+          <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="desktop-nav-btn relative z-10 flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-colors duration-300 text-ikta-800">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <button type="button" data-tab="jadwal" onclick="switchTab('jadwal')" class="desktop-nav-btn relative z-10 flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-300 text-teal-100 hover:text-white">
+            <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+            <span>Jadwal</span>
+          </button>
+
+          <button type="button" data-tab="riwayat" onclick="switchTab('riwayat')" class="desktop-nav-btn relative z-10 flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-300 text-teal-100 hover:text-white">
+            <i data-lucide="history" class="w-4 h-4"></i>
+            <span>Riwayat</span>
+          </button>
+        </nav>
+
+        <!-- Badge Status Perangkat Interaktif -->
+        <button type="button" onclick="openDeviceModal()" aria-label="Detail Koneksi ESP32" class="group flex items-center gap-2.5 bg-emerald-50/95 hover:bg-white text-emerald-900 px-3.5 py-2 sm:px-4 sm:py-2 rounded-full shadow-md shadow-teal-950/15 border border-white/80 transition-all duration-300 hover:scale-[1.03] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
+          <span class="text-xs sm:text-sm font-bold tracking-tight text-emerald-800">Terhubung</span>
+          <i data-lucide="wifi" class="w-3.5 h-3.5 text-emerald-600 hidden sm:inline transition-transform group-hover:scale-110"></i>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Aksen Gelombang Melengkung Halus di Bawah Header -->
+    <div class="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none">
+      <svg class="relative block w-[calc(100%+36px)] h-4 sm:h-6 wave-animate" viewBox="0 0 1440 48" preserveAspectRatio="none">
+        <path d="M0,16 C360,48 720,0 1080,24 C1260,36 1380,28 1440,20 L1440,48 L0,48 Z" fill="#F4F8F8"></path>
+      </svg>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- KONTEN UTAMA MULTI-HALAMAN                                            -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-28 lg:pb-14">
+
+    <!-- =================================================================== -->
+    <!-- HALAMAN 1: DASHBOARD                                                -->
+    <!-- =================================================================== -->
+    <section id="page-dashboard" class="page-section space-y-6">
+      <!-- Header Halaman + Jam Digital Real-time -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 animate-stagger delay-1">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Dashboard</h1>
+          <p class="text-sm sm:text-base text-slate-500 mt-1">Selamat datang di sistem pemberian pakan IKTA.</p>
+        </div>
+
+        <!-- Live Clock Pill -->
+        <div class="inline-flex items-center gap-2.5 self-start sm:self-auto bg-white px-3.5 py-2 rounded-2xl border border-slate-200/80 shadow-sm text-xs sm:text-sm text-slate-600">
+          <i data-lucide="clock" class="w-4 h-4 text-ikta-600 shrink-0"></i>
+          <span id="live-date-text" class="font-medium text-slate-500 hidden md:inline">Jumat, 27 Nov 2026</span>
+          <span class="hidden md:inline text-slate-300">•</span>
+          <span id="live-clock-text" class="font-bold text-slate-800 tabular-nums">20:08:18 WIB</span>
+        </div>
+      </div>
+
+      <!-- Bento Grid Responsif (1 kolom HP, 2 kolom Tablet, 12-kolom proporsional Laptop/Desktop) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-6">
+
+        <!-- KARTU 1: Status Perangkat -->
+        <div class="bento-card animate-stagger delay-2 md:col-span-1 lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/75 shadow-card flex flex-col justify-between gap-5">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
+                <span class="absolute inset-0 rounded-2xl bg-emerald-400/20 animate-ping opacity-30"></span>
+                <i data-lucide="check-circle-2" class="w-6 h-6 sm:w-7 sm:h-7 text-emerald-600"></i>
+              </div>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Status Perangkat</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ESP32 terhubung dengan Wi-Fi</p>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+              Online
+            </span>
+          </div>
+
+          <!-- Telemetri Ringkas Perangkat -->
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center sm:text-left">
+            <div class="bg-slate-50/80 rounded-xl p-2.5">
+              <p class="text-[11px] font-medium text-slate-400">Sinyal Wi-Fi</p>
+              <p class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5 flex items-center justify-center sm:justify-start gap-1">
+                <i data-lucide="signal" class="w-3.5 h-3.5 text-emerald-500"></i> 96%
+              </p>
+            </div>
+            <div class="bg-slate-50/80 rounded-xl p-2.5">
+              <p class="text-[11px] font-medium text-slate-400">Motor Servo</p>
+              <p class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">Siap</p>
+            </div>
+            <div class="bg-slate-50/80 rounded-xl p-2.5">
+              <p class="text-[11px] font-medium text-slate-400">Stok Pakan</p>
+              <p class="text-xs sm:text-sm font-bold text-ikta-700 mt-0.5">84%</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- KARTU 2: Jadwal Pemberian Pakan Berikutnya (Klik untuk ke Tab Jadwal) -->
+        <div onclick="switchTab('jadwal')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')switchTab('jadwal')" class="bento-card group cursor-pointer animate-stagger delay-3 md:col-span-1 lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/75 shadow-card flex flex-col justify-between gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-ikta-500">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-ikta-50 text-ikta-700 flex items-center justify-center">
+                <i data-lucide="calendar" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+              </div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">Jadwal Pemberian Pakan Berikutnya</h2>
+            </div>
+
+            <div class="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-ikta-50 flex items-center justify-center text-slate-400 group-hover:text-ikta-700 transition-colors">
+              <i data-lucide="chevron-right" class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-0.5"></i>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <div id="next-feed-time" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ikta-700 tabular-nums leading-none">
+                17.00
+              </div>
+              <p id="next-feed-meta" class="text-xs sm:text-sm text-slate-500 font-medium mt-2">
+                28 November 2026 • Setiap 3 hari
+              </p>
+            </div>
+
+            <!-- Badge Hitung Mundur Dinamis -->
+            <div class="inline-flex items-center gap-2 self-start sm:self-end bg-ikta-50/90 text-ikta-800 border border-ikta-200/70 px-3.5 py-2 rounded-2xl text-xs font-bold tabular-nums">
+              <span class="w-2 h-2 rounded-full bg-ikta-500 animate-pulse"></span>
+              <span id="next-feed-countdown">Dalam 20 jam 51 mnt</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KARTU 3: Aksi Utama "Beri Pakan Sekarang" -->
+        <button id="btn-feed-now" type="button" onclick="triggerManualFeed(event)" class="btn-shimmer group relative overflow-hidden animate-stagger delay-4 md:col-span-1 lg:col-span-5 bg-gradient-to-br from-[#0F766E] via-[#0D9488] to-[#14B8A6] text-white rounded-3xl p-6 sm:p-7 shadow-cta hover:shadow-cta-hover transition-all duration-300 hover:-translate-y-1 active:scale-[0.97] flex flex-col items-center justify-center text-center min-h-[148px] sm:min-h-[164px] focus:outline-none focus-visible:ring-4 focus-visible:ring-ikta-400/50">
+          <!-- Lingkaran Dekoratif Halus -->
+          <div class="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-white/10 pointer-events-none transition-transform duration-500 group-hover:scale-125"></div>
+
+          <!-- Konten Dinamis Tombol -->
+          <div id="feed-btn-content" class="relative z-10 flex flex-col items-center justify-center gap-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:scale-110">
+              <i data-lucide="play" class="w-6 h-6 fill-white text-white ml-0.5"></i>
+            </div>
+            <div>
+              <span class="block text-lg sm:text-xl font-extrabold tracking-tight">Beri Pakan Sekarang</span>
+              <span class="block text-xs text-teal-100/90 font-medium mt-0.5">Ketuk untuk memberikan pakan instan</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar Simulasi Pemberian Pakan -->
+          <div id="feed-progress-bar" class="absolute bottom-0 left-0 h-1.5 bg-white/80 w-0 transition-all duration-300"></div>
+        </button>
+
+        <!-- KARTU 4: Aktivitas Terakhir -->
+        <div class="bento-card animate-stagger delay-5 md:col-span-1 lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/75 shadow-card flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-ikta-50 border border-ikta-100 text-ikta-700 flex items-center justify-center shrink-0">
+                <i data-lucide="history" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+              </div>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Aktivitas Terakhir</h2>
+                <p id="last-activity-text" class="text-xs sm:text-sm text-slate-500 mt-0.5 tabular-nums">
+                  Pemberian manual • 27/11/2026, 20:08:18
+                </p>
+              </div>
+            </div>
+
+            <span id="last-activity-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Selesai
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+            <span class="text-slate-400 font-medium">Takaran: <strong class="text-slate-600">1 Porsi Standar</strong></span>
+            <button type="button" onclick="switchTab('riwayat')" class="inline-flex items-center gap-1 font-bold text-ikta-700 hover:text-ikta-800 transition-colors group">
+              <span>Lihat semua riwayat</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- HALAMAN 2: JADWAL PEMBERIAN PAKAN                                   -->
+    <!-- =================================================================== -->
+    <section id="page-jadwal" class="page-section hidden space-y-6">
+      <div class="animate-stagger delay-1">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Jadwal Pemberian Pakan</h1>
+        <p class="text-sm sm:text-base text-slate-500 mt-1">Atur waktu pemberian pakan otomatis</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Kolom Kiri: Form Tambah Jadwal (Sticky di Laptop/Desktop) -->
+        <div class="animate-stagger delay-2 lg:col-span-5 lg:sticky lg:top-6 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/75 shadow-card">
+          <div class="flex items-center gap-2.5 mb-5">
+            <div class="w-9 h-9 rounded-xl bg-ikta-50 text-ikta-700 flex items-center justify-center">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">Tambah Jadwal</h2>
+          </div>
+
+          <form id="add-schedule-form" onsubmit="handleAddSchedule(event)" class="space-y-4">
+            <!-- Input Pengulangan dengan Tombol Stepper Responsif -->
+            <div>
+              <label for="schedule-interval" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Pengulangan
+              </label>
+              <div class="flex items-center justify-between bg-slate-50 border border-slate-200/90 rounded-2xl p-1.5 focus-within:border-ikta-500 focus-within:ring-2 focus-within:ring-ikta-500/20 transition-all">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="adjustInterval('schedule-interval', -1)" aria-label="Kurangi hari" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-ikta-700 hover:border-ikta-300 flex items-center justify-center shadow-xs transition-transform active:scale-90">
+                    <i data-lucide="minus" class="w-4 h-4"></i>
+                  </button>
+                  <input id="schedule-interval" type="number" min="1" max="60" value="3" required class="w-12 text-center bg-transparent font-extrabold text-base text-slate-900 tabular-nums focus:outline-none" />
+                  <button type="button" onclick="adjustInterval('schedule-interval', 1)" aria-label="Tambah hari" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-ikta-700 hover:border-ikta-300 flex items-center justify-center shadow-xs transition-transform active:scale-90">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <span class="pr-3 text-xs sm:text-sm font-semibold text-slate-500">Hari sekali</span>
+              </div>
+            </div>
+
+            <!-- Input Tanggal Mulai -->
+            <div>
+              <label for="schedule-date" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Tanggal Mulai
+              </label>
+              <div class="relative">
+                <input id="schedule-date" type="date" value="2026-11-27" required class="w-full bg-slate-50 border border-slate-200/90 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 tabular-nums focus:outline-none focus:bg-white focus:border-ikta-500 focus:ring-2 focus:ring-ikta-500/20 transition-all" />
+              </div>
+            </div>
+
+            <!-- Input Jam Pemberian Pakan -->
+            <div>
+              <label for="schedule-time" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Jam Pemberian Pakan
+              </label>
+              <div class="relative">
+                <input id="schedule-time" type="time" value="07:00" required class="w-full bg-slate-50 border border-slate-200/90 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 tabular-nums focus:outline-none focus:bg-white focus:border-ikta-500 focus:ring-2 focus:ring-ikta-500/20 transition-all" />
+              </div>
+            </div>
+
+            <!-- Tombol Simpan Jadwal -->
+            <button type="submit" class="w-full mt-2 bg-gradient-to-r from-[#0F766E] to-[#0D9488] hover:from-[#115E59] hover:to-[#0F766E] text-white font-bold text-sm py-3.5 px-5 rounded-2xl shadow-md shadow-teal-700/20 hover:shadow-lg hover:shadow-teal-700/30 transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ikta-500">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Simpan Jadwal</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Kolom Kanan: Daftar Jadwal -->
+        <div class="animate-stagger delay-3 lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-base sm:text-lg font-bold text-slate-800">Daftar Jadwal Tersimpan</h2>
+            <span id="active-schedule-count" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-ikta-50 text-ikta-800 border border-ikta-200/70">
+              2 Aktif
+            </span>
+          </div>
+
+          <div id="schedule-list-container" class="space-y-4">
+            <!-- Kartu jadwal dirender secara dinamis melalui JavaScript -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- HALAMAN 3: RIWAYAT PEMBERIAN PAKAN                                  -->
+    <!-- =================================================================== -->
+    <section id="page-riwayat" class="page-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-stagger delay-1">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Riwayat Pemberian Pakan</h1>
+          <p class="text-sm sm:text-base text-slate-500 mt-1">Catatan aktivitas perangkat</p>
+        </div>
+
+        <button id="btn-clear-history" type="button" onclick="openClearHistoryModal()" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 transition-all duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Hapus Semua</span>
+        </button>
+      </div>
+
+      <!-- Bar Filter Pil Cepat -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 animate-stagger delay-2">
+        <button type="button" data-filter="all" onclick="setHistoryFilter('all')" class="history-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ikta-700 text-white shadow-sm transition-all">
+          Semua
+        </button>
+        <button type="button" data-filter="manual" onclick="setHistoryFilter('manual')" class="history-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-50 border border-slate-200/80 transition-all">
+          Manual
+        </button>
+        <button type="button" data-filter="otomatis" onclick="setHistoryFilter('otomatis')" class="history-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-50 border border-slate-200/80 transition-all">
+          Otomatis
+        </button>
+      </div>
+
+      <!-- Daftar Riwayat -->
+      <div id="history-list-container" class="space-y-3.5 animate-stagger delay-3">
+        <!-- Item riwayat dirender secara dinamis melalui JavaScript -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING GLASSMORPHIC DOCK UNTUK HP & TABLET (< 1024px)               -->
+  <!-- ===================================================================== -->
+  <nav aria-label="Navigasi Bawah Mobile dan Tablet" class="lg:hidden fixed bottom-4 inset-x-0 z-40 px-4 flex justify-center pointer-events-none">
+    <div class="pointer-events-auto relative flex items-center justify-between w-full max-w-sm bg-white/90 backdrop-blur-xl p-1.5 rounded-full shadow-dock border border-slate-200/80">
+      <!-- Sliding Active Background Pill -->
+      <div id="mobile-nav-pill" class="nav-pill-indicator absolute top-1.5 left-1.5 h-[calc(100%-12px)] bg-ikta-50 border border-ikta-200/60 rounded-full pointer-events-none"></div>
+
+      <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="mobile-nav-btn relative z-10 flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold text-ikta-800 transition-colors active:scale-95">
+        <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+        <span>Dashboard</span>
+      </button>
+
+      <button type="button" data-tab="jadwal" onclick="switchTab('jadwal')" class="mobile-nav-btn relative z-10 flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs sm:text-sm font-semibold text-slate-500 transition-colors active:scale-95">
+        <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0"></i>
+        <span>Jadwal</span>
+      </button>
+
+      <button type="button" data-tab="riwayat" onclick="switchTab('riwayat')" class="mobile-nav-btn relative z-10 flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs sm:text-sm font-semibold text-slate-500 transition-colors active:scale-95">
+        <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+        <span>Riwayat</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: DETAIL TELEMETRI PERANGKAT ESP32                             -->
+  <!-- ===================================================================== -->
+  <div id="modal-device" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('modal-device')">
+    <div class="modal-panel bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="cpu" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Info Perangkat IKTA</h3>
+            <p class="text-xs text-emerald-600 font-semibold">ESP32-S3 • Terhubung Stabil</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-device')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-4 space-y-3 text-sm">
+        <div class="flex justify-between">
+          <span class="text-slate-500">Microcontroller</span>
+          <span class="font-bold text-slate-800">ESP32-C3 SuperMini</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Aktuator Servo</span>
+          <span class="font-bold text-slate-800">SG90 (GPIO 4)</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Indikator Onboard</span>
+          <span class="font-bold text-slate-800">LED (GPIO 8)</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Polling Antrean</span>
+          <span class="font-bold text-emerald-600">1000 ms (Real-time)</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Sinkronisasi Waktu</span>
+          <span class="font-bold text-slate-800">NTP WIB (UTC+7)</span>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeModal('modal-device')" class="w-full py-3 rounded-2xl bg-ikta-700 hover:bg-ikta-800 text-white font-bold text-sm transition-colors">
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: EDIT JADWAL                                                  -->
+  <!-- ===================================================================== -->
+  <div id="modal-edit-schedule" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('modal-edit-schedule')">
+    <div class="modal-panel bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Edit Jadwal Pakan</h3>
+        <button type="button" onclick="closeModal('modal-edit-schedule')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="edit-schedule-form" onsubmit="handleSaveEditSchedule(event)" class="space-y-4">
+        <input type="hidden" id="edit-schedule-id" />
+
+        <div>
+          <label for="edit-schedule-interval" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Pengulangan</label>
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl p-1.5">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="adjustInterval('edit-schedule-interval', -1)" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-ikta-700 flex items-center justify-center active:scale-90">
+                <i data-lucide="minus" class="w-4 h-4"></i>
+              </button>
+              <input id="edit-schedule-interval" type="number" min="1" max="60" required class="w-12 text-center bg-transparent font-extrabold text-base text-slate-900 tabular-nums focus:outline-none" />
+              <button type="button" onclick="adjustInterval('edit-schedule-interval', 1)" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-ikta-700 flex items-center justify-center active:scale-90">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <span class="pr-3 text-xs sm:text-sm font-semibold text-slate-500">Hari sekali</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="edit-schedule-date" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Tanggal Mulai</label>
+          <input id="edit-schedule-date" type="date" required class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 tabular-nums focus:outline-none focus:border-ikta-500" />
+        </div>
+
+        <div>
+          <label for="edit-schedule-time" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Jam Pemberian Pakan</label>
+          <input id="edit-schedule-time" type="time" required class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 tabular-nums focus:outline-none focus:border-ikta-500" />
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+          <button type="button" onclick="closeModal('modal-edit-schedule')" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
+            Batal
+          </button>
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-ikta-700 hover:bg-ikta-800 text-white font-bold text-sm shadow-md shadow-teal-700/20 transition-colors">
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: KONFIRMASI HAPUS (JADWAL / RIWAYAT)                          -->
+  <!-- ===================================================================== -->
+  <div id="modal-confirm" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('modal-confirm')">
+    <div class="modal-panel bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-slate-100 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900">Hapus Jadwal?</h3>
+        <p id="confirm-message" class="text-sm text-slate-500 mt-1">Tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+      <div class="flex items-center gap-3 pt-2">
+        <button type="button" onclick="closeModal('modal-confirm')" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
+          Batal
+        </button>
+        <button id="confirm-action-btn" type="button" class="flex-1 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md shadow-rose-600/20 transition-colors">
+          Ya, Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=20261127-ui"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+    }
+  </script>
+</body>
+</html>

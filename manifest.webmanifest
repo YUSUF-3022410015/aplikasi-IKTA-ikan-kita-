@@ -1,0 +1,19 @@
+{
+  "name": "IKTA - Ikan Kita",
+  "short_name": "IKTA",
+  "description": "Dashboard sistem pemberian pakan ikan otomatis IKTA.",
+  "lang": "id-ID",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F8F8",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "icons/ikta.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

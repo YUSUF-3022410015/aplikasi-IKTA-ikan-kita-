@@ -1,0 +1,5 @@
+*.bak
+firmware/
+supabase/
+.DS_Store
+Thumbs.db
